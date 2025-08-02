@@ -53,39 +53,49 @@ export interface GeneratedItinerary {
 }
 
 function buildGeminiPrompt(inputs: TripInputs): string {
-  return `You are a professional travel planner. Generate a detailed road trip itinerary in JSON format based on these requirements:
+  return `Create a ${inputs.numberOfDays}-day road trip itinerary starting from ${inputs.startingLocation} with a ${inputs.budget} budget for ${inputs.numberOfPeople} people, interested in: ${inputs.interests.join(", ")}.
 
-Starting Location: ${inputs.startingLocation}
-Budget: ${inputs.budget} (Low: ₹2,000-5,000/day, Medium: ₹5,000-10,000/day, High: ₹10,000+/day)
-Interests: ${inputs.interests.join(", ")}
-Exploration Range: ${inputs.explorationRange} km from starting location
-Number of People: ${inputs.numberOfPeople}
-Number of Days: ${inputs.numberOfDays}
-Daily Travel Hours: ${inputs.dailyTravelHours} hours
+Return ONLY a valid JSON object with this exact structure:
 
-Generate a JSON object with keys day1, day2, day3, etc. for each day. Each day must include:
+{
+  "day1": {
+    "departure_time": "8:00 AM",
+    "breakfast_spot": {
+      "name": "Restaurant Name",
+      "image_url": "breakfast-image.jpg",
+      "location": "City, State"
+    },
+    "lunch_spot": {
+      "name": "Restaurant Name", 
+      "image_url": "lunch-image.jpg",
+      "location": "City, State"
+    },
+    "dinner_spot": {
+      "name": "Restaurant Name",
+      "image_url": "dinner-image.jpg", 
+      "location": "City, State"
+    },
+    "activities": [
+      {
+        "name": "Activity Name",
+        "location": "Location",
+        "description": "Brief description",
+        "category": "${inputs.interests[0] || 'sightseeing'}"
+      }
+    ],
+    "stay_option": {
+      "name": "Hotel Name",
+      "location": "City, State",
+      "price_range": "₹2000-4000",
+      "rating": "4.2/5"
+    },
+    "distances_km": [50, 30, 25],
+    "total_distance_km": 105,
+    "gps_coordinates": ["12.9716,77.5946", "13.0827,80.2707"]
+  }
+}
 
-1. departure_time: (e.g., "8:00 AM")
-2. breakfast_spot: {name, image_url, location}
-3. lunch_spot: {name, image_url, location}  
-4. dinner_spot: {name, image_url, location}
-5. activities: [{name, location, description, category}] - array of activities
-6. stay_option: {name, location, price_range, rating}
-7. distances_km: [array of segment distances]
-8. total_distance_km: total distance for the day
-9. gps_coordinates: [array of "lat,lng" strings for key locations]
-
-Requirements:
-- Ensure realistic travel times and distances
-- Include popular and authentic local restaurants and attractions
-- Use actual place names and locations
-- Provide varied activities matching the selected interests
-- Stay within the specified budget range
-- For image_urls, use descriptive placeholders like "restaurant-exterior.jpg", "scenic-view.jpg"
-- GPS coordinates should be realistic for the locations mentioned
-- Activities should match the interests: Nature, Food, Adventure, Culture, Relaxation
-
-Return only valid JSON, no additional text.`;
+Include day1 through day${inputs.numberOfDays}. Use real places within ${inputs.explorationRange}km of ${inputs.startingLocation}. Match budget: Low=₹2000-5000/day, Medium=₹5000-10000/day, High=₹10000+/day.`;
 }
 
 export async function generateItinerary(inputs: TripInputs): Promise<GeneratedItinerary> {
@@ -94,80 +104,6 @@ export async function generateItinerary(inputs: TripInputs): Promise<GeneratedIt
     
     const response = await ai.models.generateContent({
       model: "gemini-2.5-pro",
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: "object",
-          patternProperties: {
-            "^day\\d+$": {
-              type: "object",
-              properties: {
-                departure_time: { type: "string" },
-                breakfast_spot: {
-                  type: "object",
-                  properties: {
-                    name: { type: "string" },
-                    image_url: { type: "string" },
-                    location: { type: "string" }
-                  },
-                  required: ["name", "image_url", "location"]
-                },
-                lunch_spot: {
-                  type: "object",
-                  properties: {
-                    name: { type: "string" },
-                    image_url: { type: "string" },
-                    location: { type: "string" }
-                  },
-                  required: ["name", "image_url", "location"]
-                },
-                dinner_spot: {
-                  type: "object",
-                  properties: {
-                    name: { type: "string" },
-                    image_url: { type: "string" },
-                    location: { type: "string" }
-                  },
-                  required: ["name", "image_url", "location"]
-                },
-                activities: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      name: { type: "string" },
-                      location: { type: "string" },
-                      description: { type: "string" },
-                      category: { type: "string" }
-                    },
-                    required: ["name", "location", "description", "category"]
-                  }
-                },
-                stay_option: {
-                  type: "object",
-                  properties: {
-                    name: { type: "string" },
-                    location: { type: "string" },
-                    price_range: { type: "string" },
-                    rating: { type: "string" }
-                  },
-                  required: ["name", "location", "price_range", "rating"]
-                },
-                distances_km: {
-                  type: "array",
-                  items: { type: "number" }
-                },
-                total_distance_km: { type: "number" },
-                gps_coordinates: {
-                  type: "array",
-                  items: { type: "string" }
-                }
-              },
-              required: ["departure_time", "breakfast_spot", "lunch_spot", "dinner_spot", "activities", "stay_option", "distances_km", "total_distance_km", "gps_coordinates"]
-            }
-          }
-        }
-      },
       contents: prompt,
     });
 
@@ -176,8 +112,21 @@ export async function generateItinerary(inputs: TripInputs): Promise<GeneratedIt
       throw new Error("Empty response from Gemini API");
     }
 
-    const itinerary: GeneratedItinerary = JSON.parse(rawJson);
-    return itinerary;
+    console.log("Raw Gemini response:", rawJson);
+    
+    // Clean the response to ensure it's valid JSON
+    let cleanJson = rawJson.trim();
+    if (cleanJson.startsWith('```json')) {
+      cleanJson = cleanJson.replace(/```json\n?/, '').replace(/\n?```$/, '');
+    }
+    
+    try {
+      const itinerary: GeneratedItinerary = JSON.parse(cleanJson);
+      return itinerary;
+    } catch (parseError) {
+      console.error("JSON parse error:", parseError);
+      throw new Error(`Invalid JSON response from Gemini: ${parseError instanceof Error ? parseError.message : 'Parse failed'}`);
+    }
   } catch (error) {
     console.error("Error generating itinerary:", error);
     throw new Error(`Failed to generate itinerary: ${error instanceof Error ? error.message : 'Unknown error'}`);
