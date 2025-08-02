@@ -100,7 +100,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Generate PDF content
-      const pdfContent = generatePDF(itinerary.generatedItinerary as GeneratedItinerary, {
+      const pdfBuffer = generatePDF(itinerary.generatedItinerary as GeneratedItinerary, {
         startingLocation: itinerary.startingLocation,
         budget: itinerary.budget,
         interests: itinerary.interests,
@@ -108,8 +108,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numberOfPeople: itinerary.numberOfPeople,
         dailyTravelHours: itinerary.dailyTravelHours,
       });
-
-      const pdfBuffer = createPDFBuffer(pdfContent);
 
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="smartroadtrip-itinerary-${id}.pdf"`);

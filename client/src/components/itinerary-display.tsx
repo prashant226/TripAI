@@ -1,10 +1,22 @@
-import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown, Utensils, MapPin, Bed, Navigation, Code } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  MapPin, 
+  Utensils, 
+  Bed, 
+  Car, 
+  Clock, 
+  Star, 
+  Navigation,
+  Camera,
+  Coffee,
+  Sunset,
+  Moon
+} from "lucide-react";
 import { GeneratedItinerary } from "@/types/itinerary";
-import { MapDisplay } from "./map-display";
 
 interface ItineraryDisplayProps {
   itinerary: GeneratedItinerary;
@@ -12,230 +24,220 @@ interface ItineraryDisplayProps {
 }
 
 export function ItineraryDisplay({ itinerary, rawJSON }: ItineraryDisplayProps) {
-  const [openDays, setOpenDays] = useState<Set<string>>(new Set(["day1"]));
-  const [showJSON, setShowJSON] = useState(false);
-
-  const toggleDay = (dayKey: string) => {
-    const newOpenDays = new Set(openDays);
-    if (newOpenDays.has(dayKey)) {
-      newOpenDays.delete(dayKey);
-    } else {
-      newOpenDays.add(dayKey);
-    }
-    setOpenDays(newOpenDays);
-  };
-
   const sortedDays = Object.entries(itinerary).sort(([a], [b]) => {
     const dayNumA = parseInt(a.replace("day", ""));
     const dayNumB = parseInt(b.replace("day", ""));
     return dayNumA - dayNumB;
   });
 
-  const getMealImage = (imageUrl: string, mealType: string) => {
-    // Placeholder image URLs for different meal types
-    const placeholderImages = {
-      breakfast: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=300&h=200&fit=crop",
-      lunch: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=300&h=200&fit=crop", 
-      dinner: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=300&h=200&fit=crop"
-    };
-    
-    return placeholderImages[mealType as keyof typeof placeholderImages] || imageUrl;
+  const getCategoryIcon = (category: string) => {
+    switch (category.toLowerCase()) {
+      case 'nature': return <MapPin className="w-4 h-4" />;
+      case 'food': return <Utensils className="w-4 h-4" />;
+      case 'culture': return <Camera className="w-4 h-4" />;
+      case 'adventure': return <Navigation className="w-4 h-4" />;
+      default: return <Star className="w-4 h-4" />;
+    }
   };
 
-  const getBgColor = (dayIndex: number) => {
-    const colors = [
-      "from-primary-50 to-blue-50",
-      "from-green-50 to-emerald-50", 
-      "from-purple-50 to-pink-50",
-      "from-amber-50 to-orange-50",
-      "from-cyan-50 to-blue-50"
-    ];
-    return colors[dayIndex % colors.length];
-  };
-
-  const getDayColor = (dayIndex: number) => {
-    const colors = ["bg-primary", "bg-green-500", "bg-purple-500", "bg-amber-500", "bg-cyan-500"];
-    return colors[dayIndex % colors.length];
+  const getCategoryColor = (category: string) => {
+    switch (category.toLowerCase()) {
+      case 'nature': return 'bg-green-100 text-green-800';
+      case 'food': return 'bg-orange-100 text-orange-800';
+      case 'culture': return 'bg-purple-100 text-purple-800';
+      case 'adventure': return 'bg-blue-100 text-blue-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
   };
 
   return (
     <div className="space-y-6">
-      {sortedDays.map(([dayKey, day], index) => {
-        const dayNumber = parseInt(dayKey.replace("day", ""));
-        const isOpen = openDays.has(dayKey);
+      <Tabs defaultValue="itinerary" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="itinerary">Detailed Itinerary</TabsTrigger>
+          <TabsTrigger value="raw">Raw Data</TabsTrigger>
+        </TabsList>
         
-        return (
-          <Card key={dayKey} className="overflow-hidden shadow-lg border border-gray-200">
-            <Collapsible open={isOpen} onOpenChange={() => toggleDay(dayKey)}>
-              <CollapsibleTrigger asChild>
-                <div className={`p-6 border-b border-gray-200 bg-gradient-to-r ${getBgColor(index)} cursor-pointer hover:opacity-90 transition-opacity`}>
+        <TabsContent value="itinerary" className="space-y-6">
+          {sortedDays.map(([dayKey, day], index) => {
+            const dayNumber = parseInt(dayKey.replace("day", ""));
+            
+            return (
+              <Card key={dayKey} className="overflow-hidden border-2 hover:shadow-lg transition-shadow">
+                <CardHeader className="bg-gradient-to-r from-primary to-blue-600 text-white">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className={`w-12 h-12 ${getDayColor(index)} rounded-full flex items-center justify-center text-white font-bold text-lg`}>
+                    <CardTitle className="text-xl flex items-center space-x-2">
+                      <span className="bg-white text-primary rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">
                         {dayNumber}
+                      </span>
+                      <span>Day {dayNumber}</span>
+                    </CardTitle>
+                    <div className="flex items-center space-x-2 text-blue-100">
+                      <Clock className="w-4 h-4" />
+                      <span className="text-sm">Departure: {day.departure_time}</span>
+                    </div>
+                  </div>
+                </CardHeader>
+                
+                <CardContent className="p-6 space-y-6">
+                  {/* Meals Section */}
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4 flex items-center space-x-2">
+                      <Utensils className="w-5 h-5 text-primary" />
+                      <span>Meals</span>
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <Coffee className="w-4 h-4 text-yellow-600" />
+                          <span className="font-medium text-yellow-800">Breakfast</span>
+                        </div>
+                        <h4 className="font-semibold text-gray-900">{day.breakfast_spot.name}</h4>
+                        <p className="text-sm text-gray-600 flex items-center space-x-1">
+                          <MapPin className="w-3 h-3" />
+                          <span>{day.breakfast_spot.location}</span>
+                        </p>
                       </div>
-                      <div>
-                        <h3 className="text-xl font-bold text-gray-900">
-                          Day {dayNumber} - Road Trip Adventure
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                          {new Date(Date.now() + (dayNumber - 1) * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', {
-                            month: 'long',
-                            day: 'numeric', 
-                            year: 'numeric'
-                          })}
+                      
+                      <div className="bg-orange-50 rounded-lg p-4 border border-orange-200">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <Sunset className="w-4 h-4 text-orange-600" />
+                          <span className="font-medium text-orange-800">Lunch</span>
+                        </div>
+                        <h4 className="font-semibold text-gray-900">{day.lunch_spot.name}</h4>
+                        <p className="text-sm text-gray-600 flex items-center space-x-1">
+                          <MapPin className="w-3 h-3" />
+                          <span>{day.lunch_spot.location}</span>
+                        </p>
+                      </div>
+                      
+                      <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <Moon className="w-4 h-4 text-purple-600" />
+                          <span className="font-medium text-purple-800">Dinner</span>
+                        </div>
+                        <h4 className="font-semibold text-gray-900">{day.dinner_spot.name}</h4>
+                        <p className="text-sm text-gray-600 flex items-center space-x-1">
+                          <MapPin className="w-3 h-3" />
+                          <span>{day.dinner_spot.location}</span>
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-4">
-                      <div className="text-right">
-                        <p className="text-sm text-gray-600">Departure</p>
-                        <p className="font-semibold text-gray-900">{day.departure_time}</p>
-                      </div>
-                      <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform ${isOpen ? "rotate-180" : ""}`} />
-                    </div>
                   </div>
-                </div>
-              </CollapsibleTrigger>
 
-              <CollapsibleContent>
-                <CardContent className="p-6">
-                  {/* Meals Section */}
-                  <div className="mb-6">
-                    <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                      <Utensils className="w-5 h-5 mr-2 text-amber-500" />
-                      Meals
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      {/* Breakfast */}
-                      <div className="bg-amber-50 rounded-lg p-4 border border-amber-200">
-                        <img
-                          src={getMealImage(day.breakfast_spot.image_url, "breakfast")}
-                          alt={day.breakfast_spot.name}
-                          className="w-full h-32 object-cover rounded-lg mb-3"
-                        />
-                        <div className="text-sm">
-                          <p className="font-semibold text-gray-900">{day.breakfast_spot.name}</p>
-                          <p className="text-gray-600">{day.breakfast_spot.location}</p>
-                          <p className="text-xs text-amber-600 mt-1">🌅 Breakfast</p>
-                        </div>
-                      </div>
-
-                      {/* Lunch */}
-                      <div className="bg-green-50 rounded-lg p-4 border border-green-200">
-                        <img
-                          src={getMealImage(day.lunch_spot.image_url, "lunch")}
-                          alt={day.lunch_spot.name}
-                          className="w-full h-32 object-cover rounded-lg mb-3"
-                        />
-                        <div className="text-sm">
-                          <p className="font-semibold text-gray-900">{day.lunch_spot.name}</p>
-                          <p className="text-gray-600">{day.lunch_spot.location}</p>
-                          <p className="text-xs text-green-600 mt-1">🌞 Lunch</p>
-                        </div>
-                      </div>
-
-                      {/* Dinner */}
-                      <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
-                        <img
-                          src={getMealImage(day.dinner_spot.image_url, "dinner")}
-                          alt={day.dinner_spot.name}
-                          className="w-full h-32 object-cover rounded-lg mb-3"
-                        />
-                        <div className="text-sm">
-                          <p className="font-semibold text-gray-900">{day.dinner_spot.name}</p>
-                          <p className="text-gray-600">{day.dinner_spot.location}</p>
-                          <p className="text-xs text-purple-600 mt-1">🌙 Dinner</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <Separator />
 
                   {/* Activities Section */}
-                  <div className="mb-6">
-                    <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                      <MapPin className="w-5 h-5 mr-2 text-green-500" />
-                      Activities & Attractions
-                    </h4>
-                    <div className="space-y-3">
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4 flex items-center space-x-2">
+                      <Camera className="w-5 h-5 text-primary" />
+                      <span>Activities & Attractions</span>
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {day.activities.map((activity, idx) => (
-                        <div key={idx} className="flex items-start space-x-3">
-                          <div className="w-2 h-2 bg-green-500 rounded-full mt-2" />
-                          <div>
-                            <p className="font-semibold text-gray-900">{activity.name}</p>
-                            <p className="text-sm text-gray-600">{activity.location} - {activity.description}</p>
-                            <p className="text-xs text-green-600 mt-1">🎯 {activity.category}</p>
-                          </div>
-                        </div>
+                        <Card key={idx} className="bg-gray-50 border-gray-200">
+                          <CardContent className="p-4">
+                            <div className="flex items-start justify-between mb-2">
+                              <h4 className="font-semibold text-gray-900 flex-1">{activity.name}</h4>
+                              <Badge className={`ml-2 ${getCategoryColor(activity.category)}`}>
+                                <span className="flex items-center space-x-1">
+                                  {getCategoryIcon(activity.category)}
+                                  <span className="text-xs">{activity.category}</span>
+                                </span>
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-gray-600 mb-2">{activity.description}</p>
+                            <p className="text-xs text-gray-500 flex items-center space-x-1">
+                              <MapPin className="w-3 h-3" />
+                              <span>{activity.location}</span>
+                            </p>
+                          </CardContent>
+                        </Card>
                       ))}
                     </div>
                   </div>
 
-                  {/* Distance & Stay */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                    <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
-                      <h5 className="font-semibold text-gray-900 mb-2 flex items-center">
-                        <Navigation className="w-4 h-4 mr-2 text-blue-500" />
-                        Distance
-                      </h5>
-                      <p className="text-sm text-gray-600">Total: {day.total_distance_km} km</p>
-                      <p className="text-xs text-blue-600 mt-1">
-                        ≈ {Math.round(day.total_distance_km / 60 * 10) / 10} hours driving
-                      </p>
+                  <Separator />
+
+                  {/* Accommodation & Travel Info */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <h3 className="text-lg font-semibold mb-4 flex items-center space-x-2">
+                        <Bed className="w-5 h-5 text-primary" />
+                        <span>Accommodation</span>
+                      </h3>
+                      <Card className="bg-blue-50 border-blue-200">
+                        <CardContent className="p-4">
+                          <h4 className="font-semibold text-gray-900 mb-2">{day.stay_option.name}</h4>
+                          <div className="space-y-2 text-sm text-gray-600">
+                            <p className="flex items-center space-x-2">
+                              <MapPin className="w-3 h-3" />
+                              <span>{day.stay_option.location}</span>
+                            </p>
+                            <p className="flex items-center space-x-2">
+                              <span className="font-medium">Price Range:</span>
+                              <span>{day.stay_option.price_range}</span>
+                            </p>
+                            <div className="flex items-center space-x-2">
+                              <Star className="w-3 h-3 text-yellow-500" />
+                              <span>{day.stay_option.rating}</span>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
                     </div>
-                    <div className="bg-green-50 rounded-lg p-4 border border-green-200">
-                      <h5 className="font-semibold text-gray-900 mb-2 flex items-center">
-                        <Bed className="w-4 h-4 mr-2 text-green-500" />
-                        Stay Option
-                      </h5>
-                      <p className="text-sm text-gray-600">{day.stay_option.name}</p>
-                      <p className="text-xs text-green-600 mt-1">
-                        {day.stay_option.price_range} • {day.stay_option.rating}
-                      </p>
+
+                    <div>
+                      <h3 className="text-lg font-semibold mb-4 flex items-center space-x-2">
+                        <Car className="w-5 h-5 text-primary" />
+                        <span>Travel Information</span>
+                      </h3>
+                      <Card className="bg-green-50 border-green-200">
+                        <CardContent className="p-4">
+                          <div className="space-y-3 text-sm">
+                            <div className="flex justify-between items-center">
+                              <span className="font-medium text-gray-700">Total Distance:</span>
+                              <span className="text-gray-900 font-semibold">{day.total_distance_km} km</span>
+                            </div>
+                            <div className="flex justify-between items-center">
+                              <span className="font-medium text-gray-700">Estimated Driving:</span>
+                              <span className="text-gray-900 font-semibold">
+                                {Math.round(day.total_distance_km / 60 * 10) / 10} hours
+                              </span>
+                            </div>
+                            {day.gps_coordinates && day.gps_coordinates.length > 0 && (
+                              <div className="pt-2 border-t border-green-300">
+                                <span className="font-medium text-gray-700 text-xs">Route Waypoints:</span>
+                                <p className="text-xs text-gray-600 mt-1">
+                                  {day.gps_coordinates.slice(0, 3).join(' → ')}
+                                  {day.gps_coordinates.length > 3 && '...'}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
                     </div>
                   </div>
-
-                  {/* Map Display */}
-                  <MapDisplay
-                    coordinates={day.gps_coordinates}
-                    dayNumber={dayNumber}
-                    locations={[
-                      day.breakfast_spot.location,
-                      day.lunch_spot.location,
-                      day.dinner_spot.location,
-                      day.stay_option.location
-                    ]}
-                  />
                 </CardContent>
-              </CollapsibleContent>
-            </Collapsible>
+              </Card>
+            );
+          })}
+        </TabsContent>
+        
+        <TabsContent value="raw" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Raw Itinerary Data (JSON)</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <pre className="bg-gray-50 p-4 rounded-lg text-xs overflow-auto max-h-96 border">
+                {rawJSON}
+              </pre>
+            </CardContent>
           </Card>
-        );
-      })}
-
-      {/* Debug JSON Section */}
-      <Card className="bg-gray-100">
-        <CardContent className="p-6">
-          <Collapsible open={showJSON} onOpenChange={setShowJSON}>
-            <CollapsibleTrigger asChild>
-              <Button variant="ghost" className="p-0 h-auto text-left">
-                <div className="flex items-center space-x-2">
-                  <Code className="w-4 h-4" />
-                  <span className="font-semibold text-gray-700">Show Raw JSON (Debug)</span>
-                  <ChevronDown className={`w-4 h-4 transition-transform ${showJSON ? "rotate-180" : ""}`} />
-                </div>
-              </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <div className="mt-4 bg-gray-900 rounded-lg p-4 overflow-x-auto">
-                <pre className="text-green-400 text-sm whitespace-pre-wrap">
-                  {JSON.stringify(JSON.parse(rawJSON), null, 2)}
-                </pre>
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
-        </CardContent>
-      </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
