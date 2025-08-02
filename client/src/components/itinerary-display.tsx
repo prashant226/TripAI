@@ -202,25 +202,36 @@ export function ItineraryDisplay({ itinerary, rawJSON }: ItineraryDisplayProps) 
                         <Bed className="w-5 h-5 text-primary" />
                         <span>Accommodation</span>
                       </h3>
-                      <Card className="bg-blue-50 border-blue-200">
-                        <CardContent className="p-4">
-                          <h4 className="font-semibold text-gray-900 mb-2">{day.stay_option.name}</h4>
-                          <div className="space-y-2 text-sm text-gray-600">
-                            <p className="flex items-center space-x-2">
-                              <MapPin className="w-3 h-3" />
-                              <span>{day.stay_option.location}</span>
-                            </p>
-                            <p className="flex items-center space-x-2">
-                              <span className="font-medium">Price Range:</span>
-                              <span>{day.stay_option.price_range}</span>
-                            </p>
-                            <div className="flex items-center space-x-2">
-                              <Star className="w-3 h-3 text-yellow-500" />
-                              <span>{day.stay_option.rating}</span>
+                      {day.stay_option ? (
+                        <Card className="bg-blue-50 border-blue-200">
+                          <CardContent className="p-4">
+                            <h4 className="font-semibold text-gray-900 mb-2">{day.stay_option.name}</h4>
+                            <div className="space-y-2 text-sm text-gray-600">
+                              <p className="flex items-center space-x-2">
+                                <MapPin className="w-3 h-3" />
+                                <span>{day.stay_option.location}</span>
+                              </p>
+                              <p className="flex items-center space-x-2">
+                                <span className="font-medium">Price Range:</span>
+                                <span>{day.stay_option.price_range}</span>
+                              </p>
+                              <div className="flex items-center space-x-2">
+                                <Star className="w-3 h-3 text-yellow-500" />
+                                <span>{day.stay_option.rating}</span>
+                              </div>
                             </div>
-                          </div>
-                        </CardContent>
-                      </Card>
+                          </CardContent>
+                        </Card>
+                      ) : (
+                        <Card className="bg-orange-50 border-orange-200">
+                          <CardContent className="p-4">
+                            <h4 className="font-semibold text-gray-900 mb-2">Return Journey</h4>
+                            <p className="text-sm text-gray-600">
+                              No overnight stay required - returning home on this day.
+                            </p>
+                          </CardContent>
+                        </Card>
+                      )}
                     </div>
 
                     <div>
