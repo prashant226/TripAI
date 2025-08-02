@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartRoadTrip - AI-Powered Trip Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            500: '#2563EB',
+                            600: '#1E40AF',
+                            700: '#1D4ED8'
+                        },
+                        success: {
+                            500: '#10B981',
+                            600: '#059669'
+                        },
+                        amber: {
+                            500: '#F59E0B',
+                            600: '#D97706'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-slow': 'pulse 2s infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- @COMPONENT: MainLayout -->
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <!-- @COMPONENT: Sidebar [form inputs, parameters] -->
+        <div class="w-80 bg-white shadow-xl border-r border-gray-200 flex flex-col">
+            <!-- Header -->
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
+                        <i data-lucide="map" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">SmartRoadTrip</h1>
+                        <p class="text-sm text-gray-500">AI-Powered Trip Planner</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Inputs -->
+            <div class="flex-1 overflow-y-auto sidebar-scroll p-6 space-y-6">
+                <!-- Starting Location -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-700">Starting Location</label>
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            placeholder="e.g., Bangalore, India"
+                            data-bind="startingLocation"
+                            class="w-full px-4 py-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
+                            data-mock="true"
+                            value="Bangalore, India"
+                        >
+                        <i data-lucide="map-pin" class="w-5 h-5 text-gray-400 absolute left-3 top-3.5"></i>
+                    </div>
+                </div>
+
+                <!-- Budget -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-gray-700">Budget</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+                            <input type="radio" name="budget" value="low" class="text-primary-500 focus:ring-primary-500" checked data-mock="true">
+                            <div class="ml-3">
+                                <div class="text-sm font-medium text-gray-900">Low (₹2,000-5,000/day)</div>
+                                <div class="text-xs text-gray-500">Budget-friendly options</div>
+                            </div>
+                        </label>
+                        <label class="flex items-center p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+                            <input type="radio" name="budget" value="medium" class="text-primary-500 focus:ring-primary-500" data-mock="true">
+                            <div class="ml-3">
+                                <div class="text-sm font-medium text-gray-900">Medium (₹5,000-10,000/day)</div>
+                                <div class="text-xs text-gray-500">Comfortable experience</div>
+                            </div>
+                        </label>
+                        <label class="flex items-center p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+                            <input type="radio" name="budget" value="high" class="text-primary-500 focus:ring-primary-500" data-mock="true">
+                            <div class="ml-3">
+                                <div class="text-sm font-medium text-gray-900">High (₹10,000+/day)</div>
+                                <div class="text-xs text-gray-500">Luxury experience</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Interests -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-gray-700">Interests</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3">
+                            <input type="checkbox" class="text-primary-500 rounded focus:ring-primary-500" checked data-mock="true">
+                            <span class="text-sm text-gray-700">🌿 Nature</span>
+                        </label>
+                        <label class="flex items-center space-x-3">
+                            <input type="checkbox" class="text-primary-500 rounded focus:ring-primary-500" checked data-mock="true">
+                            <span class="text-sm text-gray-700">🍽️ Food</span>
+                        </label>
+                        <label class="flex items-center space-x-3">
+                            <input type="checkbox" class="text-primary-500 rounded focus:ring-primary-500" data-mock="true">
+                            <span class="text-sm text-gray-700">🏔️ Adventure</span>
+                        </label>
+                        <label class="flex items-center space-x-3">
+                            <input type="checkbox" class="text-primary-500 rounded focus:ring-primary-500" data-mock="true">
+                            <span class="text-sm text-gray-700">🏛️ Culture</span>
+                        </label>
+                        <label class="flex items-center space-x-3">
+                            <input type="checkbox" class="text-primary-500 rounded focus:ring-primary-500" data-mock="true">
+                            <span class="text-sm text-gray-700">🧘 Relaxation</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Exploration Range -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-gray-700">Exploration Range</label>
+                    <div class="px-3">
+                        <input type="range" min="0" max="500" value="250" class="w-full accent-primary-500" data-mock="true">
+                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>0 km</span>
+                            <span class="font-semibold text-primary-600" data-bind="rangeValue">250 km</span>
+                            <span>500 km</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Number of People -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-700">Number of People</label>
+                    <input 
+                        type="number" 
+                        min="1" 
+                        max="10" 
+                        value="2"
+                        data-bind="numberOfPeople"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
+                        data-mock="true"
+                    >
+                </div>
+
+                <!-- Number of Days -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-gray-700">Number of Days</label>
+                    <input 
+                        type="number" 
+                        min="1" 
+                        max="14" 
+                        value="5"
+                        data-bind="numberOfDays"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
+                        data-mock="true"
+                    >
+                </div>
+
+                <!-- Daily Travel Hours -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-gray-700">Daily Travel Hours</label>
+                    <div class="px-3">
+                        <input type="range" min="1" max="12" value="6" class="w-full accent-primary-500" data-mock="true">
+                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>1 hr</span>
+                            <span class="font-semibold text-primary-600" data-bind="travelHours">6 hrs</span>
+                            <span>12 hrs</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <button 
+                    data-event="click:generateItinerary"
+                    class="w-full bg-primary-500 hover:bg-primary-600 text-white font-semibold py-4 px-6 rounded-lg transition-colors flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl"
+                    data-implementation="Should validate form and call Gemini API"
+                >
+                    <i data-lucide="route" class="w-5 h-5"></i>
+                    <span>Generate Itinerary</span>
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- Main Content -->
+        <!-- @COMPONENT: MainContent [itinerary display, payment, PDF] -->
+        <div class="flex-1 overflow-y-auto">
+            <!-- Loading State (Hidden by default) -->
+            <div id="loadingState" class="hidden flex-1 flex items-center justify-center p-8">
+                <div class="text-center">
+                    <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-500 mx-auto"></div>
+                    <p class="mt-4 text-gray-600">Generating your perfect road trip...</p>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div id="mainContent" class="p-8">
+                <!-- Header -->
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">Your Perfect Road Trip Awaits</h2>
+                    <p class="text-gray-600">AI-generated personalized itinerary based on your preferences</p>
+                </div>
+
+                <!-- Generated Itinerary -->
+                <!-- @STATE: itineraryGenerated:boolean = true -->
+                <div class="space-y-6 animate-fade-in">
+                    <!-- Day 1 Card -->
+                    <!-- @MAP: days.map(day => ( -->
+                    <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+                        <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-primary-50 to-blue-50">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold text-lg">1</div>
+                                    <div>
+                                        <h3 class="text-xl font-bold text-gray-900" data-bind="day.title">Day 1 - Bangalore to Mysore</h3>
+                                        <p class="text-sm text-gray-600" data-bind="day.date">March 15, 2024</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm text-gray-600">Departure</p>
+                                    <p class="font-semibold text-gray-900" data-bind="day.departureTime">8:00 AM</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-6">
+                            <!-- Meals Section -->
+                            <div class="mb-6">
+                                <h4 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <i data-lucide="utensils" class="w-5 h-5 mr-2 text-amber-500"></i>
+                                    Meals
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <!-- Breakfast -->
+                                    <div class="bg-amber-50 rounded-lg p-4 border border-amber-200">
+                                        <!-- A traditional South Indian breakfast spread with dosa, idli, and sambar -->
+                                        <img src="https://pixabay.com/get/g8aaad44b34c2a9a136199c679faddbdeaaccbe1dcd82e480c7408fd5f0a74f99ee10928825e500e401642d9b62a35d41ed29996a9ed8a107c0cfd1f47b732a9b_1280.jpg" 
+                                             alt="Traditional South Indian breakfast" 
+                                             class="w-full h-32 object-cover rounded-lg mb-3" 
+                                             data-mock-image="true">
+                                        <div class="text-sm">
+                                            <p class="font-semibold text-gray-900" data-bind="day.breakfast.name">Vidyarthi Bhavan</p>
+                                            <p class="text-gray-600" data-bind="day.breakfast.location">Basavanagudi, Bangalore</p>
+                                            <p class="text-xs text-amber-600 mt-1">🌅 Breakfast</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Lunch -->
+                                    <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+                                        <!-- A colorful array of South Indian thali with rice, curry, and vegetables -->
+                                        <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&h=200" 
+                                             alt="South Indian thali meal" 
+                                             class="w-full h-32 object-cover rounded-lg mb-3" 
+                                             data-mock-image="true">
+                                        <div class="text-sm">
+                                            <p class="font-semibold text-gray-900" data-bind="day.lunch.name">RRR Restaurant</p>
+                                            <p class="text-gray-600" data-bind="day.lunch.location">Srirangapatna</p>
+                                            <p class="text-xs text-green-600 mt-1">🌞 Lunch</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Dinner -->
+                                    <div class="bg-purple-50 rounded-lg p-4 border border-purple-200">
+                                        <!-- An elegant fine dining setup with Indian cuisine in a restaurant setting -->
+                                        <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&h=200" 
+                                             alt="Fine dining Indian restaurant" 
+                                             class="w-full h-32 object-cover rounded-lg mb-3" 
+                                             data-mock-image="true">
+                                        <div class="text-sm">
+                                            <p class="font-semibold text-gray-900" data-bind="day.dinner.name">The Old House</p>
+                                            <p class="text-gray-600" data-bind="day.dinner.location">Mysore Palace Area</p>
+                                            <p class="text-xs text-purple-600 mt-1">🌙 Dinner</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Activities Section -->
+                            <div class="mb-6">
+                                <h4 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                    <i data-lucide="map" class="w-5 h-5 mr-2 text-success-500"></i>
+                                    Activities & Attractions
+                                </h4>
+                                <div class="space-y-3">
+                                    <div class="flex items-start space-x-3" data-bind="day.activities[0]">
+                                        <div class="w-2 h-2 bg-success-500 rounded-full mt-2"></div>
+                                        <div>
+                                            <p class="font-semibold text-gray-900" data-mock="true">Mysore Palace</p>
+                                            <p class="text-sm text-gray-600" data-mock="true">Mysore - Historic royal palace with Indo-Saracenic architecture</p>
+                                            <p class="text-xs text-success-600 mt-1" data-mock="true">⭐ Must-visit attraction</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start space-x-3" data-bind="day.activities[1]">
+                                        <div class="w-2 h-2 bg-success-500 rounded-full mt-2"></div>
+                                        <div>
+                                            <p class="font-semibold text-gray-900" data-mock="true">Chamundi Hills</p>
+                                            <p class="text-sm text-gray-600" data-mock="true">Mysore - Panoramic city views and Chamundeshwari Temple</p>
+                                            <p class="text-xs text-success-600 mt-1" data-mock="true">🏔️ Nature & Culture</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start space-x-3" data-bind="day.activities[2]">
+                                        <div class="w-2 h-2 bg-success-500 rounded-full mt-2"></div>
+                                        <div>
+                                            <p class="font-semibold text-gray-900" data-mock="true">Brindavan Gardens</p>
+                                            <p class="text-sm text-gray-600" data-mock="true">Srirangapatna - Musical fountain and landscaped gardens</p>
+                                            <p class="text-xs text-success-600 mt-1" data-mock="true">🌿 Relaxation</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Distance & Stay -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                                    <h5 class="font-semibold text-gray-900 mb-2 flex items-center">
+                                        <i data-lucide="navigation" class="w-4 h-4 mr-2 text-blue-500"></i>
+                                        Distance
+                                    </h5>
+                                    <p class="text-sm text-gray-600" data-bind="day.totalDistance" data-mock="true">Total: 156 km</p>
+                                    <p class="text-xs text-blue-600 mt-1" data-mock="true">≈ 3.5 hours driving</p>
+                                </div>
+                                <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+                                    <h5 class="font-semibold text-gray-900 mb-2 flex items-center">
+                                        <i data-lucide="bed" class="w-4 h-4 mr-2 text-green-500"></i>
+                                        Stay Option
+                                    </h5>
+                                    <p class="text-sm text-gray-600" data-bind="day.stayOption" data-mock="true">Hotel Dasaprakash</p>
+                                    <p class="text-xs text-green-600 mt-1" data-mock="true">₹2,500/night • 4.2★</p>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Map Placeholder -->
+                            <div class="mt-6">
+                                <h5 class="font-semibold text-gray-900 mb-3 flex items-center">
+                                    <i data-lucide="map-pin" class="w-4 h-4 mr-2 text-primary-500"></i>
+                                    Route Map
+                                </h5>
+                                <!-- A scenic aerial view of a winding road through the Western Ghats with lush green landscape -->
+                                <div class="relative bg-gray-100 rounded-lg h-64 overflow-hidden border border-gray-200">
+                                    <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=400" 
+                                         alt="Scenic highway through Western Ghats" 
+                                         class="w-full h-full object-cover" 
+                                         data-mock-image="true"
+                                         data-implementation="Replace with Folium map embed showing route with markers">
+                                    <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+                                        <div class="text-center text-white">
+                                            <i data-lucide="map" class="w-12 h-12 mx-auto mb-2 opacity-80"></i>
+                                            <p class="text-lg font-semibold">Interactive Route Map</p>
+                                            <p class="text-sm opacity-90">Bangalore → Srirangapatna → Mysore</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- @FUNCTIONALITY: This should be replaced with a Folium map showing the actual route with markers for each location -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Day 2 Card (Collapsed Example) -->
+                    <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+                        <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-green-50 to-emerald-50 cursor-pointer hover:bg-gradient-to-r hover:from-green-100 hover:to-emerald-100 transition-colors" 
+                             data-event="click:toggleDay2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 bg-success-500 rounded-full flex items-center justify-center text-white font-bold text-lg">2</div>
+                                    <div>
+                                        <h3 class="text-xl font-bold text-gray-900" data-bind="day.title">Day 2 - Mysore to Coorg</h3>
+                                        <p class="text-sm text-gray-600" data-bind="day.date">March 16, 2024</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <div class="text-right">
+                                        <p class="text-sm text-gray-600">Departure</p>
+                                        <p class="font-semibold text-gray-900" data-bind="day.departureTime">9:00 AM</p>
+                                    </div>
+                                    <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400 transition-transform"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Collapsed content would expand here -->
+                    </div>
+
+                    <!-- Continue with more day cards... -->
+                    <!-- @END_MAP )) -->
+
+                    <!-- Payment Section -->
+                    <div class="bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl shadow-xl p-8 text-white mt-12">
+                        <div class="text-center mb-8">
+                            <h3 class="text-2xl font-bold mb-2">Get Your Complete Itinerary</h3>
+                            <p class="text-primary-100">Choose a plan to download your personalized road trip guide</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <!-- Basic Plan -->
+                            <div class="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-6 border border-white border-opacity-20 hover:bg-opacity-20 transition-all">
+                                <div class="text-center">
+                                    <h4 class="text-lg font-semibold mb-2">Basic</h4>
+                                    <div class="text-3xl font-bold mb-4">₹49</div>
+                                    <ul class="text-sm space-y-2 text-primary-100 mb-6">
+                                        <li>• 5-day itinerary</li>
+                                        <li>• Restaurant recommendations</li>
+                                        <li>• Basic route planning</li>
+                                        <li>• PDF download</li>
+                                    </ul>
+                                    <button 
+                                        data-event="click:processPayment" 
+                                        data-plan="basic"
+                                        class="w-full bg-white text-primary-600 font-semibold py-3 px-4 rounded-lg hover:bg-primary-50 transition-colors"
+                                        data-implementation="Should simulate payment processing"
+                                    >
+                                        Choose Basic
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Premium Plan -->
+                            <div class="bg-white bg-opacity-20 backdrop-blur-sm rounded-lg p-6 border-2 border-amber-300 hover:bg-opacity-30 transition-all relative">
+                                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                                    <span class="bg-amber-400 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">POPULAR</span>
+                                </div>
+                                <div class="text-center">
+                                    <h4 class="text-lg font-semibold mb-2">Premium</h4>
+                                    <div class="text-3xl font-bold mb-4">₹99</div>
+                                    <ul class="text-sm space-y-2 text-primary-100 mb-6">
+                                        <li>• Everything in Basic</li>
+                                        <li>• Interactive maps</li>
+                                        <li>• Hotel recommendations</li>
+                                        <li>• Weather forecasts</li>
+                                        <li>• 24/7 support</li>
+                                    </ul>
+                                    <button 
+                                        data-event="click:processPayment" 
+                                        data-plan="premium"
+                                        class="w-full bg-amber-400 text-amber-900 font-semibold py-3 px-4 rounded-lg hover:bg-amber-300 transition-colors"
+                                        data-implementation="Should simulate payment processing"
+                                    >
+                                        Choose Premium
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Luxury Plan -->
+                            <div class="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-6 border border-white border-opacity-20 hover:bg-opacity-20 transition-all">
+                                <div class="text-center">
+                                    <h4 class="text-lg font-semibold mb-2">Luxury</h4>
+                                    <div class="text-3xl font-bold mb-4">₹149</div>
+                                    <ul class="text-sm space-y-2 text-primary-100 mb-6">
+                                        <li>• Everything in Premium</li>
+                                        <li>• Luxury hotel options</li>
+                                        <li>• Private tour guides</li>
+                                        <li>• Custom modifications</li>
+                                        <li>• Concierge service</li>
+                                    </ul>
+                                    <button 
+                                        data-event="click:processPayment" 
+                                        data-plan="luxury"
+                                        class="w-full bg-white text-primary-600 font-semibold py-3 px-4 rounded-lg hover:bg-primary-50 transition-colors"
+                                        data-implementation="Should simulate payment processing"
+                                    >
+                                        Choose Luxury
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Success State (Hidden by default) -->
+                    <div id="paymentSuccess" class="hidden bg-success-50 border border-success-200 rounded-xl p-8 mt-8 animate-slide-up">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-success-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="check" class="w-8 h-8 text-white"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-success-800 mb-2">Payment Successful!</h3>
+                            <p class="text-success-600 mb-6">Your itinerary is ready for download</p>
+                            <button 
+                                data-event="click:downloadPDF"
+                                class="bg-success-500 hover:bg-success-600 text-white font-semibold py-3 px-8 rounded-lg transition-colors flex items-center space-x-2 mx-auto"
+                                data-implementation="Should generate and download PDF using reportlab"
+                            >
+                                <i data-lucide="download" class="w-5 h-5"></i>
+                                <span>Download PDF Itinerary</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Debug JSON Section -->
+                    <div class="bg-gray-100 rounded-xl p-6 mt-8">
+                        <details class="cursor-pointer">
+                            <summary class="font-semibold text-gray-700 hover:text-gray-900 flex items-center space-x-2">
+                                <i data-lucide="code" class="w-4 h-4"></i>
+                                <span>Show Raw JSON (Debug)</span>
+                            </summary>
+                            <div class="mt-4 bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                                <pre class="text-green-400 text-sm" data-bind="rawJSON" data-mock="true">{
+  "day1": {
+    "departure_time": "8:00 AM",
+    "breakfast_spot": {
+      "name": "Vidyarthi Bhavan",
+      "image_url": "breakfast_image.jpg"
+    },
+    "lunch_spot": {
+      "name": "RRR Restaurant", 
+      "image_url": "lunch_image.jpg"
+    },
+    "dinner_spot": {
+      "name": "The Old House",
+      "image_url": "dinner_image.jpg"
+    },
+    "activities": [
+      {
+        "name": "Mysore Palace",
+        "location": "Mysore",
+        "stay_option": "Hotel Dasaprakash"
+      }
+    ],
+    "distances_km": [156],
+    "gps_coordinates": ["12.9716,77.5946", "12.3052,76.6947"]
+  }
+}</pre>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- Welcome State (Shown when no itinerary generated) -->
+                <div id="welcomeState" class="hidden text-center py-16">
+                    <!-- A beautiful winding mountain road with scenic landscape and clear blue sky -->
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=400" 
+                         alt="Scenic mountain road perfect for road trips" 
+                         class="w-full max-w-2xl h-64 object-cover rounded-xl shadow-lg mx-auto mb-8" 
+                         data-mock-image="true">
+                    
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Ready for Your Next Adventure?</h2>
+                    <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                        Fill in your preferences in the sidebar and let our AI create the perfect road trip itinerary tailored just for you.
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="map-pin" class="w-8 h-8 text-primary-600"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Smart Route Planning</h3>
+                            <p class="text-gray-600">AI-powered optimization for the best routes and stops</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="utensils" class="w-8 h-8 text-success-600"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Local Recommendations</h3>
+                            <p class="text-gray-600">Discover hidden gems and local favorites along your route</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="download" class="w-8 h-8 text-amber-600"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Downloadable Guides</h3>
+                            <p class="text-gray-600">Get detailed PDF itineraries for offline access</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <script>
+        // Initialize Lucide icons
+        (function() {
+            lucide.createIcons();
+        })();
+
+        // TODO: Implement business logic, API calls, and state management
+        // This mockup shows the UI structure and design only
+        
+        // Simulate form interactions
+        (function() {
+            // Range slider updates
+            const rangeInputs = document.querySelectorAll('input[type="range"]');
+            rangeInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    // Update display values - would connect to React state
+                    console.log('Range updated:', this.value);
+                });
+            });
+
+            // Payment button simulation
+            const paymentButtons = document.querySelectorAll('[data-event="click:processPayment"]');
+            paymentButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Simulate payment processing
+                    const plan = this.getAttribute('data-plan');
+                    console.log('Processing payment for plan:', plan);
+                    
+                    // Show success state (in real app, this would be after API call)
+                    setTimeout(() => {
+                        document.getElementById('paymentSuccess').classList.remove('hidden');
+                        this.closest('.bg-gradient-to-r').style.display = 'none';
+                    }, 1500);
+                });
+            });
+
+            // Generate itinerary button
+            const generateBtn = document.querySelector('[data-event="click:generateItinerary"]');
+            if (generateBtn) {
+                generateBtn.addEventListener('click', function() {
+                    console.log('Generating itinerary...');
+                    // Show loading state
+                    document.getElementById('loadingState').classList.remove('hidden');
+                    document.getElementById('mainContent').style.display = 'none';
+                    
+                    // Simulate API call
+                    setTimeout(() => {
+                        document.getElementById('loadingState').classList.add('hidden');
+                        document.getElementById('mainContent').style.display = 'block';
+                    }, 3000);
+                });
+            }
+
+            // Collapsible day cards
+            const dayToggle = document.querySelector('[data-event="click:toggleDay2"]');
+            if (dayToggle) {
+                dayToggle.addEventListener('click', function() {
+                    const chevron = this.querySelector('[data-lucide="chevron-down"]');
+                    chevron.style.transform = chevron.style.transform === 'rotate(180deg)' ? 'rotate(0deg)' : 'rotate(180deg)';
+                    console.log('Toggling day 2 details');
+                });
+            }
+
+            // PDF Download
+            const downloadBtn = document.querySelector('[data-event="click:downloadPDF"]');
+            if (downloadBtn) {
+                downloadBtn.addEventListener('click', function() {
+                    console.log('Downloading PDF...');
+                    // Would trigger PDF generation and download
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
