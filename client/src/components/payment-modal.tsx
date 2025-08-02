@@ -95,10 +95,8 @@ export function PaymentModal({ open, onClose, onPaymentSuccess, itineraryId }: P
       await new Promise(resolve => setTimeout(resolve, 2000));
 
       // Process payment
-      const response = await apiRequest("POST", "/api/process-payment", {
-        itineraryId,
-        plan: selectedPlan,
-        amount: PaymentPlans.find(p => p.id === selectedPlan)?.price.replace("₹", "") || "49"
+      const response = await apiRequest("POST", `/api/process-payment/${itineraryId}`, {
+        plan: selectedPlan
       });
 
       if (response.ok) {

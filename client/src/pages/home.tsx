@@ -35,32 +35,39 @@ export default function Home() {
 
   const WelcomeState = () => (
     <div className="text-center py-12">
-      {/* Hero Section */}
-      <div className="relative mb-12">
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-3xl transform rotate-1"></div>
-        <div className="relative bg-white rounded-3xl shadow-xl p-12 border">
+      {/* Hero Section with Background Image */}
+      <div className="relative mb-12 overflow-hidden rounded-3xl">
+        <div className="absolute inset-0">
+          <img 
+            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" 
+            alt="Scenic mountain road perfect for road trips"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 to-purple-900/70"></div>
+        </div>
+        <div className="relative text-white p-12 text-center">
           <div className="flex items-center justify-center mb-6">
-            <div className="w-20 h-20 bg-gradient-to-br from-primary to-blue-600 rounded-full flex items-center justify-center">
+            <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border-2 border-white/30">
               <Sparkles className="w-10 h-10 text-white" />
             </div>
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Your Perfect Road Trip Awaits
           </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl text-blue-100 mb-8 max-w-3xl mx-auto leading-relaxed">
             Let our AI create a personalized road trip itinerary tailored to your interests, budget, and travel style. 
             From hidden gems to must-see attractions, we've got you covered.
           </p>
-          <div className="flex items-center justify-center space-x-8">
-            <div className="flex items-center space-x-2 text-gray-500">
+          <div className="flex flex-wrap items-center justify-center gap-6">
+            <div className="flex items-center space-x-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2">
               <Clock className="w-5 h-5" />
               <span className="text-sm">Generated in minutes</span>
             </div>
-            <div className="flex items-center space-x-2 text-gray-500">
+            <div className="flex items-center space-x-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2">
               <Heart className="w-5 h-5" />
               <span className="text-sm">Tailored to your interests</span>
             </div>
-            <div className="flex items-center space-x-2 text-gray-500">
+            <div className="flex items-center space-x-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2">
               <MapPin className="w-5 h-5" />
               <span className="text-sm">Real locations & routes</span>
             </div>
@@ -68,41 +75,77 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Features Grid */}
+      {/* Features Grid with Images */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
         <div className="group">
-          <div className="bg-white rounded-2xl shadow-lg border p-8 hover:shadow-xl transition-all duration-300 hover:scale-105">
-            <div className="w-16 h-16 bg-gradient-to-br from-primary to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
-              <MapPin className="w-8 h-8 text-white" />
+          <div className="bg-white rounded-2xl shadow-lg border overflow-hidden hover:shadow-xl transition-all duration-300 hover:scale-105">
+            <div className="h-48 bg-gradient-to-br from-blue-400 to-blue-600 relative overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                alt="Mountain road trip route planning"
+                className="w-full h-full object-cover opacity-90"
+              />
+              <div className="absolute inset-0 bg-blue-600/20"></div>
+              <div className="absolute bottom-4 left-4">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                  <MapPin className="w-6 h-6 text-white" />
+                </div>
+              </div>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Smart Route Planning</h3>
-            <p className="text-gray-600 leading-relaxed">
-              AI-powered optimization creates the most efficient routes with perfect stops for meals, activities, and rest.
-            </p>
+            <div className="p-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Smart Route Planning</h3>
+              <p className="text-gray-600 leading-relaxed">
+                AI-powered optimization creates the most efficient routes with perfect stops for meals, activities, and rest.
+              </p>
+            </div>
           </div>
         </div>
         
         <div className="group">
-          <div className="bg-white rounded-2xl shadow-lg border p-8 hover:shadow-xl transition-all duration-300 hover:scale-105">
-            <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
-              <Utensils className="w-8 h-8 text-white" />
+          <div className="bg-white rounded-2xl shadow-lg border overflow-hidden hover:shadow-xl transition-all duration-300 hover:scale-105">
+            <div className="h-48 bg-gradient-to-br from-green-400 to-green-600 relative overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                alt="Local restaurant dining experience"
+                className="w-full h-full object-cover opacity-90"
+              />
+              <div className="absolute inset-0 bg-green-600/20"></div>
+              <div className="absolute bottom-4 left-4">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                  <Utensils className="w-6 h-6 text-white" />
+                </div>
+              </div>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Local Discoveries</h3>
-            <p className="text-gray-600 leading-relaxed">
-              Discover authentic local restaurants, hidden gems, and unique attractions that match your interests perfectly.
-            </p>
+            <div className="p-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Local Discoveries</h3>
+              <p className="text-gray-600 leading-relaxed">
+                Discover authentic local restaurants, hidden gems, and unique attractions that match your interests perfectly.
+              </p>
+            </div>
           </div>
         </div>
         
         <div className="group">
-          <div className="bg-white rounded-2xl shadow-lg border p-8 hover:shadow-xl transition-all duration-300 hover:scale-105">
-            <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
-              <Download className="w-8 h-8 text-white" />
+          <div className="bg-white rounded-2xl shadow-lg border overflow-hidden hover:shadow-xl transition-all duration-300 hover:scale-105">
+            <div className="h-48 bg-gradient-to-br from-amber-400 to-orange-600 relative overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1586985289688-ca3cf47d3e6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                alt="Travel planning and itinerary documents"
+                className="w-full h-full object-cover opacity-90"
+              />
+              <div className="absolute inset-0 bg-orange-600/20"></div>
+              <div className="absolute bottom-4 left-4">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                  <Download className="w-6 h-6 text-white" />
+                </div>
+              </div>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Complete Itinerary</h3>
-            <p className="text-gray-600 leading-relaxed">
-              Get detailed day-by-day plans with maps, timings, and downloadable PDF guides for offline access.
-            </p>
+            <div className="p-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Complete Itinerary</h3>
+              <p className="text-gray-600 leading-relaxed">
+                Get detailed day-by-day plans with maps, timings, and downloadable PDF guides for offline access.
+              </p>
+            </div>
           </div>
         </div>
       </div>

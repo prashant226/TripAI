@@ -82,7 +82,7 @@ export function TravelForm({ onGenerateItinerary, isLoading }: TravelFormProps) 
         <Label className="text-base font-semibold">Budget Range</Label>
         <RadioGroup
           value={inputs.budget}
-          onValueChange={(value) => setInputs(prev => ({ ...prev, budget: value }))}
+          onValueChange={(value) => setInputs(prev => ({ ...prev, budget: value as "low" | "medium" | "high" }))}
           className="space-y-3"
         >
           <div className="flex items-center space-x-2">

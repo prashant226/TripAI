@@ -121,22 +121,29 @@ export default function Results() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      {/* Header with Background */}
+      <div className="relative bg-gradient-to-r from-primary to-blue-600 text-white overflow-hidden">
+        <div className="absolute inset-0 opacity-20">
+          <img 
+            src="https://images.unsplash.com/photo-1448387473223-5c37445527e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" 
+            alt="Beautiful scenic road"
+            className="w-full h-full object-cover"
+          />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <Button
                 variant="outline"
                 onClick={() => setLocation('/')}
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 bg-white/10 border-white/20 text-white hover:bg-white/20"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back to Planning</span>
               </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Your Perfect Road Trip</h1>
-                <p className="text-gray-600">AI-generated personalized itinerary</p>
+                <h1 className="text-3xl font-bold mb-1">Your Perfect Road Trip</h1>
+                <p className="text-blue-100">AI-generated personalized itinerary</p>
               </div>
             </div>
             
@@ -144,7 +151,7 @@ export default function Results() {
               <Button
                 onClick={handleDownloadPDF}
                 disabled={isDownloading}
-                className="bg-green-600 hover:bg-green-700 text-white px-6 py-2"
+                className="bg-white/20 hover:bg-white/30 backdrop-blur-sm border-white/20 text-white px-6 py-3"
               >
                 <Download className="w-4 h-4 mr-2" />
                 {isDownloading ? "Downloading..." : "Download PDF"}
@@ -183,15 +190,25 @@ export default function Results() {
                   </CardContent>
                 </Card>
               ) : (
-                <Card className="bg-gradient-to-br from-primary to-blue-600 text-white">
-                  <CardContent className="p-6">
-                    <div className="text-center mb-6">
-                      <CreditCard className="w-12 h-12 mx-auto mb-3" />
-                      <h3 className="text-xl font-bold mb-2">Get Complete Access</h3>
-                      <p className="text-blue-100">Choose a plan to download your detailed itinerary</p>
+                <Card className="overflow-hidden">
+                  <div className="relative bg-gradient-to-br from-primary to-blue-600 text-white">
+                    <div className="absolute inset-0 opacity-20">
+                      <img 
+                        src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                        alt="Payment and travel planning"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-
-                    <div className="space-y-4">
+                    <CardContent className="relative p-6">
+                      <div className="text-center mb-6">
+                        <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-4">
+                          <CreditCard className="w-8 h-8" />
+                        </div>
+                        <h3 className="text-xl font-bold mb-2">Get Complete Access</h3>
+                        <p className="text-blue-100">Choose a plan to download your detailed itinerary</p>
+                      </div>
+                      
+                      <div className="space-y-4">
                       {plans.map((plan) => (
                         <div
                           key={plan.id}
@@ -232,7 +249,8 @@ export default function Results() {
                         </div>
                       ))}
                     </div>
-                  </CardContent>
+                    </CardContent>
+                  </div>
                 </Card>
               )}
             </div>
