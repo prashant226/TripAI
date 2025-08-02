@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Sidebar } from "@/components/sidebar";
-import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, Utensils, Download, Loader2, Sparkles, Clock, Heart } from "lucide-react";
+import { TravelForm } from "@/components/travel-form";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MapPin, Utensils, Download, Loader2, Sparkles, Clock, Heart, Map } from "lucide-react";
 import { TripInputs } from "@/types/itinerary";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -147,20 +147,42 @@ export default function Home() {
   );
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
-      <Sidebar onGenerateItinerary={handleGenerateItinerary} isLoading={isLoading} />
-      
-      <div className="flex-1 overflow-y-auto">
-        <div className="p-8">
-          {/* Main Content */}
-          {isLoading ? (
-            <LoadingState />
-          ) : error ? (
-            <ErrorState />
-          ) : (
-            <WelcomeState />
-          )}
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+      <div className="max-w-6xl mx-auto p-8">
+        {/* Header with Logo */}
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center space-x-3 mb-4">
+            <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center">
+              <Map className="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">SmartRoadTrip</h1>
+              <p className="text-sm text-gray-500">AI-Powered Trip Planner</p>
+            </div>
+          </div>
         </div>
+
+        {/* Travel Planning Form */}
+        <div className="mb-12">
+          <Card className="shadow-xl border-2">
+            <CardHeader className="bg-gradient-to-r from-primary to-blue-600 text-white text-center">
+              <CardTitle className="text-2xl mb-2">Plan Your Perfect Road Trip</CardTitle>
+              <p className="text-blue-100">Fill in your preferences and let AI create your adventure</p>
+            </CardHeader>
+            <CardContent className="p-8">
+              <TravelForm onGenerateItinerary={handleGenerateItinerary} isLoading={isLoading} />
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Content */}
+        {isLoading ? (
+          <LoadingState />
+        ) : error ? (
+          <ErrorState />
+        ) : (
+          <WelcomeState />
+        )}
       </div>
     </div>
   );

@@ -34,10 +34,7 @@ export default function Results() {
     }
   }, [setLocation]);
 
-  const handlePaymentClick = (planId: string) => {
-    setSelectedPlan(planId);
-    setShowPaymentModal(true);
-  };
+
 
   const handlePaymentSuccess = () => {
     setPaymentCompleted(true);
@@ -218,7 +215,11 @@ export default function Results() {
                               ))}
                             </ul>
                             <Button
-                              onClick={() => handlePaymentClick(plan.id)}
+                              onClick={() => {
+                                console.log('Payment button clicked for plan:', plan.id);
+                                setSelectedPlan(plan.id);
+                                setShowPaymentModal(true);
+                              }}
                               className={`w-full font-semibold py-2 px-3 rounded transition-colors ${
                                 plan.popular
                                   ? "bg-amber-400 text-amber-900 hover:bg-amber-300"
@@ -240,15 +241,12 @@ export default function Results() {
       </div>
 
       {/* Payment Modal */}
-      {showPaymentModal && (
-        <PaymentModal
-          isOpen={showPaymentModal}
-          onClose={() => setShowPaymentModal(false)}
-          planId={selectedPlan}
-          itineraryId={itineraryId}
-          onSuccess={handlePaymentSuccess}
-        />
-      )}
+      <PaymentModal
+        open={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        onPaymentSuccess={handlePaymentSuccess}
+        itineraryId={itineraryId}
+      />
     </div>
   );
 }
