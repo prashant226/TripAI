@@ -1,0 +1,40 @@
+You are an expert full stack dev Build a complete Streamlit application called “SmartRoadTrip” that uses Google’s Gemini API to generate personalized road-trip itineraries in minutes. The app must include:
+
+1. *Sidebar Inputs*  
+   - *Starting Location* (text input; e.g. “Bangalore, India”)  
+   - *Budget* (radio: “Low”, “Medium”, “High”)  
+   - *Interests* (multiselect: “Nature”, “Food”, “Adventure”, “Culture”, “Relaxation”)  
+   - *Exploration Range (km)* (slider from 0–500)  
+   - *Number of People* (number input 1–10)  
+   - *Number of Days* (number input 1–14)  
+   - *Daily Travel Hours* (slider 1–12)  
+
+2. *Gemini Integration*  
+   - Load GEMINI_API_KEY from .env  
+   - Initialize google.generativeai client  
+   - In a function call_gemini(prompt: str) -> dict, call genai.generate_text(model="gemini-1.5-pro-latest", prompt=…, max_output_tokens=800) and return the parsed JSON itinerary.
+
+3. *Itinerary Generation*  
+   - Build a structured prompt for Gemini that asks:  
+     > “Given starting location, budget tier, interests, range, group size, days, and daily drive hours, generate a JSON object with keys day1, day2, … Each day must include: departure_time, breakfast_spot{name,image_url}, lunch_spot{name,image_url}, dinner_spot{name,image_url}, activities[{name,location,stay_option}], distances_km (list), and GPS coordinates for mapping.”
+
+4. *UI Rendering*  
+   - Parse the JSON response into Python objects.  
+   - For each day, render a collapsible “Day X” card showing:  
+     - Departure time  
+     - Three image-cards for meals (use st.image)  
+     - A bullet list of activities and stay option  
+     - Total and segment distances  
+     - A Folium map embed with markers & a polyline for that day’s route  
+   - Include a “Show Raw JSON” expander for debugging.
+
+5. *Payment & PDF Download*  
+   - Display three dummy-payment buttons (₹49, ₹99, ₹149).  
+   - Only after a button click, show “Payment Successful” and enable a “Download PDF” button.  
+   - Use reportlab or pdfkit to assemble a multi-page PDF of the itinerary and serve it via st.download_button.
+
+6. *Code Structure & Quality*  
+   - Organize into functions: get_user_inputs(), build_gemini_prompt(inputs), call_gemini(), render_itinerary(itin), generate_pdf(itin)  
+   - Add inline comments, type hints, and error checks (e.g. invalid location or empty API key).  
+   - Follow PEP-8, keep dependencies minimal, and include a requirements.txt.
+
