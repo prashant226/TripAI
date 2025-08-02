@@ -1,5 +1,5 @@
 import { GeneratedItinerary } from "./gemini";
-import jsPDF from 'jspdf';
+import { jsPDF } from 'jspdf';
 
 export function generatePDF(itinerary: GeneratedItinerary, tripDetails: any): Buffer {
   const doc = new jsPDF();

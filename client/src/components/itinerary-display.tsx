@@ -87,40 +87,76 @@ export function ItineraryDisplay({ itinerary, rawJSON }: ItineraryDisplayProps) 
                       <span>Meals</span>
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <Coffee className="w-4 h-4 text-yellow-600" />
-                          <span className="font-medium text-yellow-800">Breakfast</span>
+                      <div className="bg-yellow-50 rounded-lg border border-yellow-200 overflow-hidden">
+                        {day.breakfast_spot.image_url && (
+                          <img 
+                            src={day.breakfast_spot.image_url} 
+                            alt={day.breakfast_spot.name}
+                            className="w-full h-32 object-cover"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        )}
+                        <div className="p-4">
+                          <div className="flex items-center space-x-2 mb-2">
+                            <Coffee className="w-4 h-4 text-yellow-600" />
+                            <span className="font-medium text-yellow-800">Breakfast</span>
+                          </div>
+                          <h4 className="font-semibold text-gray-900">{day.breakfast_spot.name}</h4>
+                          <p className="text-sm text-gray-600 flex items-center space-x-1">
+                            <MapPin className="w-3 h-3" />
+                            <span>{day.breakfast_spot.location}</span>
+                          </p>
                         </div>
-                        <h4 className="font-semibold text-gray-900">{day.breakfast_spot.name}</h4>
-                        <p className="text-sm text-gray-600 flex items-center space-x-1">
-                          <MapPin className="w-3 h-3" />
-                          <span>{day.breakfast_spot.location}</span>
-                        </p>
                       </div>
                       
-                      <div className="bg-orange-50 rounded-lg p-4 border border-orange-200">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <Sunset className="w-4 h-4 text-orange-600" />
-                          <span className="font-medium text-orange-800">Lunch</span>
+                      <div className="bg-orange-50 rounded-lg border border-orange-200 overflow-hidden">
+                        {day.lunch_spot.image_url && (
+                          <img 
+                            src={day.lunch_spot.image_url} 
+                            alt={day.lunch_spot.name}
+                            className="w-full h-32 object-cover"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        )}
+                        <div className="p-4">
+                          <div className="flex items-center space-x-2 mb-2">
+                            <Sunset className="w-4 h-4 text-orange-600" />
+                            <span className="font-medium text-orange-800">Lunch</span>
+                          </div>
+                          <h4 className="font-semibold text-gray-900">{day.lunch_spot.name}</h4>
+                          <p className="text-sm text-gray-600 flex items-center space-x-1">
+                            <MapPin className="w-3 h-3" />
+                            <span>{day.lunch_spot.location}</span>
+                          </p>
                         </div>
-                        <h4 className="font-semibold text-gray-900">{day.lunch_spot.name}</h4>
-                        <p className="text-sm text-gray-600 flex items-center space-x-1">
-                          <MapPin className="w-3 h-3" />
-                          <span>{day.lunch_spot.location}</span>
-                        </p>
                       </div>
                       
-                      <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <Moon className="w-4 h-4 text-purple-600" />
-                          <span className="font-medium text-purple-800">Dinner</span>
+                      <div className="bg-purple-50 rounded-lg border border-purple-200 overflow-hidden">
+                        {day.dinner_spot.image_url && (
+                          <img 
+                            src={day.dinner_spot.image_url} 
+                            alt={day.dinner_spot.name}
+                            className="w-full h-32 object-cover"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        )}
+                        <div className="p-4">
+                          <div className="flex items-center space-x-2 mb-2">
+                            <Moon className="w-4 h-4 text-purple-600" />
+                            <span className="font-medium text-purple-800">Dinner</span>
+                          </div>
+                          <h4 className="font-semibold text-gray-900">{day.dinner_spot.name}</h4>
+                          <p className="text-sm text-gray-600 flex items-center space-x-1">
+                            <MapPin className="w-3 h-3" />
+                            <span>{day.dinner_spot.location}</span>
+                          </p>
                         </div>
-                        <h4 className="font-semibold text-gray-900">{day.dinner_spot.name}</h4>
-                        <p className="text-sm text-gray-600 flex items-center space-x-1">
-                          <MapPin className="w-3 h-3" />
-                          <span>{day.dinner_spot.location}</span>
-                        </p>
                       </div>
                     </div>
                   </div>
